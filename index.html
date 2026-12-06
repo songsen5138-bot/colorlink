@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F3DDB8">
+<title>냥냥 컬러 링크</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 입장 ============ -->
+  <section id="scr-join" class="screen">
+    <div class="hero">
+      <div class="hero-cats" id="heroCats"></div>
+      <h1 class="logo">냥냥 <span>컬러 링크</span></h1>
+      <p class="sub">칸을 이어 선을 긋고, 둘레로 겨루는 고양이 땅따먹기</p>
+    </div>
+    <div class="card join-card">
+      <label for="nameInput">나의 아이디</label>
+      <input id="nameInput" maxlength="10" placeholder="예) 치즈냥 (10자 이내)" autocomplete="off">
+      <button id="joinBtn" class="btn btn-orange big">입장하기</button>
+      <p id="joinMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ============ 홈 ============ -->
+  <section id="scr-home" class="screen">
+    <div class="topbar"><div class="pill name-pill" id="homeName"></div></div>
+    <div class="card center lobby-card">
+      <div class="sleep-cat" id="homeCat"></div>
+      <h2>준비됐나요?</h2>
+      <p class="hint">버튼을 누르면 지금 기다리는 친구와 자동으로 짝이 돼요</p>
+      <button id="quickBtn" class="btn btn-orange big">⚔️ 빠른 대전 시작</button>
+      <div class="online-line">🟢 지금 <b id="onlineCount">1</b>명 접속 중</div>
+      <div class="set-btns">
+        <button id="inviteBtn" class="btn btn-cream">📱 친구 부르기 QR</button>
+        <button id="renameBtn" class="btn btn-cream">아이디 바꾸기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 상대 찾는 중 ============ -->
+  <section id="scr-queue" class="screen">
+    <div class="topbar"><div class="pill name-pill" id="queueName"></div></div>
+    <div class="card center lobby-card">
+      <div class="sleep-cat" id="queueCat"></div>
+      <h2>상대를 찾는 중…</h2>
+      <p class="hint" id="queueInfo">다른 친구가 '빠른 대전'을 누르면 바로 시작해요</p>
+      <div class="dots"><span></span><span></span><span></span></div>
+      <button id="cancelQueueBtn" class="btn btn-cream">그만 기다리기</button>
+    </div>
+  </section>
+
+  <!-- ============ 가위바위보 ============ -->
+  <section id="scr-rps" class="screen">
+    <div class="vs-head">
+      <div class="vs-name me" id="rpsMe"></div>
+      <div class="vs-mid">VS</div>
+      <div class="vs-name opp" id="rpsOpp"></div>
+    </div>
+    <div class="card center">
+      <div class="tab-timer" id="rpsTimer">15</div>
+      <h2 id="rpsTitle">가위바위보!</h2>
+      <p class="hint">이긴 사람이 게임 규칙을 정해요</p>
+      <div class="rps-row">
+        <button class="rps" data-c="scissors"><span>✌️</span>가위</button>
+        <button class="rps" data-c="rock"><span>✊</span>바위</button>
+        <button class="rps" data-c="paper"><span>🖐️</span>보</button>
+      </div>
+      <p class="note" id="rpsStatus"></p>
+      <div class="rps-last" id="rpsLast"></div>
+    </div>
+  </section>
+
+  <!-- ============ 게임 설정 ============ -->
+  <section id="scr-set" class="screen">
+    <div class="vs-head">
+      <div class="vs-name me" id="setMe"></div>
+      <div class="vs-mid">VS</div>
+      <div class="vs-name opp" id="setOpp"></div>
+    </div>
+    <div class="card">
+      <div class="set-head">
+        <div>
+          <h2 id="setTitle">게임 설정</h2>
+          <p class="hint" id="setHint"></p>
+        </div>
+        <div class="tab-timer small" id="setTimer">40</div>
+      </div>
+      <div id="setGroups"></div>
+      <div class="set-btns" id="setBtns">
+        <button id="defaultBtn" class="btn btn-cream">기본 선택으로 시작</button>
+        <button id="confirmBtn" class="btn btn-orange">이대로 시작</button>
+      </div>
+      <p class="hint center" id="setDefaultInfo">기본: 6칸 · 10×10 · 나 선공(빨강) · 둘레 길게 · 10초</p>
+    </div>
+  </section>
+
+  <!-- ============ 게임 ============ -->
+  <section id="scr-game" class="screen game">
+    <header class="g-header">
+      <div class="g-rule" id="gRule"></div>
+      <div class="g-timer" id="gTimer"><div class="t-label" id="gTurnLabel">내 차례</div><div class="t-num" id="gTimeNum">10</div></div>
+      <div class="hdr-btns">
+        <button class="round-btn" id="soundBtn2" aria-label="배경음악"><span id="soundIco2">🔊</span><small>소리</small></button>
+        <button class="round-btn" id="helpBtn2" aria-label="게임 설명"><span class="paw-ico"></span><small>설명</small></button>
+      </div>
+    </header>
+
+    <div class="player-card opp" id="oppCard"></div>
+
+    <div class="winbar-wrap">
+      <div class="winbar"><div class="wb-red" id="wbRed"></div><div class="wb-blue" id="wbBlue"></div>
+        <div class="wb-text" id="wbText">50 : 50</div></div>
+      <div class="wb-caption" id="wbCaption">아직 팽팽해요</div>
+    </div>
+
+    <div class="board-frame"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><div class="countdown" id="countdown"></div></div>
+    <div class="g-log" id="gLog"></div>
+
+    <div class="player-card me" id="meCard"></div>
+
+    <div class="g-btns">
+      <button class="btn btn-orange" id="redrawBtn">↺ 다시 그리기</button>
+      <button class="btn btn-cream" id="helpBtn">📖 게임 설명</button>
+    </div>
+  </section>
+
+  <!-- ============ 모달 ============ -->
+  <div class="modal" id="helpModal">
+    <div class="modal-card">
+      <h2>게임 설명</h2>
+      <div id="helpBody"></div>
+      <button class="btn btn-orange" data-close>알겠어요</button>
+    </div>
+  </div>
+
+  <div class="modal" id="resultModal">
+    <div class="modal-card result-card">
+      <div class="center">
+        <div id="resultCat"></div>
+        <h2 id="resultTitle"></h2>
+        <div class="result-score" id="resultScore"></div>
+        <p class="hint" id="resultDesc"></p>
+      </div>
+      <div class="ana">
+        <h3 class="ana-h">🔍 왜 이런 결과가 나왔을까? <small id="anaHead"></small></h3>
+        <div id="anaReasons"></div>
+        <h3 class="ana-h">🎛️ 다음에 이기려면 : 게임 설정 바꿔 보기</h3>
+        <p class="hint">가위바위보에서 이기면 설정을 고를 수 있어요</p>
+        <ul id="anaSet" class="ana-list"></ul>
+        <h3 class="ana-h">🐾 다음에 이기려면 : 이렇게 그려 보기</h3>
+        <ul id="anaPlay" class="ana-list"></ul>
+      </div>
+      <p class="note center" id="resultNote"></p>
+      <div class="set-btns">
+        <button class="btn btn-cream" id="newOppBtn">새 상대 찾기</button>
+        <button class="btn btn-orange" id="rematchBtn">같은 상대와 한 판 더</button>
+      </div>
+      <div class="center">
+        <button class="btn-link" id="viewBoardBtn">판 다시 보기</button>
+        <button class="btn-link" id="homeBtn">처음 화면으로</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="qrModal">
+    <div class="modal-card center">
+      <h2>친구 부르기</h2>
+      <p class="hint">친구가 이 QR을 찍으면 같은 게임에 들어와요</p>
+      <div id="qrBox" class="qr-box"></div>
+      <p class="url" id="qrUrl"></p>
+      <button class="btn btn-orange" data-close>닫기</button>
+    </div>
+  </div>
+
+  <button class="sound-btn" id="soundBtn" aria-label="배경음악 켜기/끄기">🔊</button>
+  <div class="mode-banner" id="modeBanner"></div>
+  <div class="toast" id="toast"></div>
+  <div class="conn" id="conn">연결 중…</div>
+</div>
+<script src="qrcode.js"></script>
+<script src="game.js"></script>
+<script src="cats.js"></script>
+<script src="music.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "colorlink": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
