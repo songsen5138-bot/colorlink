@@ -243,3 +243,6 @@ body.in-game .sound-btn { display: none; }
 .ana-why { font-size: 15px; color: var(--brown); margin: 2px 0 6px; }
 .ana-list li { font-size: 15px; margin: 4px 0; }
 .result-score .rs { padding: 6px 12px; } .rs .v { font-size: 26px; }
+#gRule { visibility: hidden; }
+#inviteBtn { line-height: 1.25; }
+#inviteBtn .qr-sub { font-size: 0.8em; opacity: .85; }
