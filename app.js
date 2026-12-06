@@ -235,7 +235,7 @@ const GROUPS = [
   { key: "board", title: "보드 크기 (가로 × 세로)", opts: ["5x5", "10x10", "5x10"] },
   { key: "chooser_first", title: "나의 순서", opts: [true, false] },
   { key: "mode", title: "이기는 방법", opts: ["long", "short"] },
-  { key: "turn_sec", title: "한 턴 시간", opts: [5, 10, 15] },
+  { key: "turn_sec", title: "한 턴 시간", opts: [15, 20, 25] },
 ];
 function renderSettings(m) {
   show("set"); closeModals();
@@ -275,7 +275,6 @@ function renderGame(m) {
   winBar(st, s.mode, me);
   $("gLog").textContent = m.log || "";
   drawBoard();
-  $("redrawBtn").disabled = m.phase !== "game";
   if (m.phase === "over") {
     if (lastPhase === "game") { const w = m.result.winner; Music.jingle(w === null ? null : w === me); }
     if (lastPhase !== "over" || $("resultModal").classList.contains("show")) showResult(m);
@@ -284,7 +283,7 @@ function renderGame(m) {
 function card(el, name, team, st, isMe, turn, online) {
   const T = TEAM[team];
   el.classList.toggle("turn", turn);
-  el.innerHTML = `${catAvatar(team, 50, turn ? "wow" : "")}
+  el.innerHTML = `${catAvatar(team, 38, turn ? "wow" : "")}
     <div class="who"><div class="pname">${isMe ? '<b class="me-dot">나</b>' : ""}${esc(name)}</div>
       <span class="ptag" style="background:${T.main}">${T.name} · ${team === 0 ? "선공" : "후공"}</span></div>
     <div class="stats">
@@ -309,8 +308,8 @@ function winBar(st, mode, me) {
 // ---- 보드
 function geom() {
   const [rows, cols] = dims(M.settings);
-  const W = Math.min($("app").clientWidth - 40, 440);
-  const Hmax = Math.max(220, window.innerHeight - 430);
+  const W = Math.min($("app").clientWidth - 14, 560);
+  const Hmax = Math.max(260, window.innerHeight - 300);
   return { rows, cols, cs: Math.floor(Math.min(W / cols, Hmax / rows)) };
 }
 function drawBoard() {
@@ -363,7 +362,6 @@ function changed() {
   } else net.set(`matches/${mid}/preview`, { team: me, cells: drawing.length ? drawing : null });
   drawBoard();
 }
-$("redrawBtn").onclick = () => { drawing = []; net.set(`matches/${mid}/preview`, null); drawBoard(); };
 const board = $("board");
 board.addEventListener("pointerdown", (e) => { const c = M && cellAt(e); if (!c) return; pointerDown = true; board.setPointerCapture(e.pointerId); tryAdd(c, false); });
 board.addEventListener("pointermove", (e) => { if (!pointerDown || !M) return; const c = cellAt(e); if (c) tryAdd(c, true); });
@@ -380,9 +378,8 @@ function showResult(m) {
   $("resultScore").innerHTML = [0, 1].map((t) => `<div class="rs" style="background:${TEAM[t].main}"><div class="k">${t === me ? "나" : esc(m.names[o])} · ${TEAM[t].name}</div><div class="v">${p[t]}</div></div>`).join("");
   $("resultDesc").textContent = `${LABEL.mode(m.settings.mode)}: 전체 둘레가 더 ${m.settings.mode === "long" ? "긴" : "짧은"} 사람이 이겨요`;
   $("anaHead").textContent = A.headline;
-  $("anaReasons").innerHTML = A.reasons.map((r) => `<div class="reason"><b>${esc(r.title)}</b><span>${esc(r.text)}</span></div>`).join("");
-  $("anaSet").innerHTML = A.set.map((t) => `<li>${esc(t)}</li>`).join("");
-  $("anaPlay").innerHTML = A.play.map((t) => `<li>${esc(t)}</li>`).join("");
+  $("anaWhy").textContent = A.why;
+  $("anaTips").innerHTML = A.tips.map((t) => `<li>${esc(t)}</li>`).join("");
   const rm = m.rematch || {}, left = m.left || {};
   $("resultNote").textContent = left[o] ? "상대가 나갔어요. 새 상대를 찾아보세요!" : rm[uid] ? (rm[o] ? "" : "상대의 대답을 기다리는 중…") : rm[o] ? `${m.names[o]} 님이 한 판 더 하자고 해요!` : "";
   $("rematchBtn").disabled = !!rm[uid] || !!left[o];
@@ -420,7 +417,7 @@ function openHelp() {
     <ul><li>빈칸을 누르고, 상하좌우로 붙은 칸을 이어서 누르거나 손가락으로 쭉 끌어요.</li>
       <li>${s.length}번째 칸을 이으면 선이 내 색 고양이 블록으로 완성돼요.</li>
       <li>이미 그어진 선은 지나갈 수 없어요. 대각선도 안 돼요.</li>
-      <li>마지막 칸을 다시 누르면 한 칸 취소, <b>다시 그리기</b>는 처음부터 다시!</li>
+      <li>마지막 칸을 다시 누르면 한 칸씩 취소돼요.</li>
       <li>시간 안에 못 그으면 컴퓨터가 아무 데나 선을 그어 버려요. ⏰</li></ul>
     <h3>📏 보드 보는 법</h3>
     <ul><li><b>굵은 테두리</b>는 각 팀 땅의 둘레예요. 테두리 길이(칸의 변 개수)를 모두 더한 것이 <b>전체 둘레</b>예요.</li>
@@ -431,7 +428,7 @@ function openHelp() {
     <p>더 이상 ${s.length}칸 선을 그을 자리가 없으면 끝! <b>둘레 길게</b>는 둘레가 긴 사람, <b>둘레 짧게</b>는 둘레가 짧은 사람이 이겨요.</p>`;
   $("helpModal").classList.add("show");
 }
-$("helpBtn").onclick = openHelp; $("helpBtn2").onclick = openHelp;
+$("helpBtn2").onclick = openHelp;
 document.querySelectorAll("[data-close]").forEach((b) => b.onclick = closeModals);
 
 // ---- 친구 부르기 QR

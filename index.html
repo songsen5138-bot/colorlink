@@ -96,7 +96,7 @@
         <button id="defaultBtn" class="btn btn-cream">기본 선택으로 시작</button>
         <button id="confirmBtn" class="btn btn-orange">이대로 시작</button>
       </div>
-      <p class="hint center" id="setDefaultInfo">기본: 6칸 · 10×10 · 나 선공(빨강) · 둘레 길게 · 10초</p>
+      <p class="hint center" id="setDefaultInfo">기본: 6칸 · 10×10 · 나 선공(빨강) · 둘레 길게 · 20초</p>
     </div>
   </section>
 
@@ -124,10 +124,7 @@
 
     <div class="player-card me" id="meCard"></div>
 
-    <div class="g-btns">
-      <button class="btn btn-orange" id="redrawBtn">↺ 다시 그리기</button>
-      <button class="btn btn-cream" id="helpBtn">📖 게임 설명</button>
-    </div>
+
   </section>
 
   <!-- ============ 모달 ============ -->
@@ -148,18 +145,15 @@
         <p class="hint" id="resultDesc"></p>
       </div>
       <div class="ana">
-        <h3 class="ana-h">🔍 왜 이런 결과가 나왔을까? <small id="anaHead"></small></h3>
-        <div id="anaReasons"></div>
-        <h3 class="ana-h">🎛️ 다음에 이기려면 : 게임 설정 바꿔 보기</h3>
-        <p class="hint">가위바위보에서 이기면 설정을 고를 수 있어요</p>
-        <ul id="anaSet" class="ana-list"></ul>
-        <h3 class="ana-h">🐾 다음에 이기려면 : 이렇게 그려 보기</h3>
-        <ul id="anaPlay" class="ana-list"></ul>
+        <h3 class="ana-h">🔍 <span id="anaHead"></span></h3>
+        <p class="ana-why" id="anaWhy"></p>
+        <h3 class="ana-h">💡 다음에 이기려면</h3>
+        <ul id="anaTips" class="ana-list"></ul>
       </div>
       <p class="note center" id="resultNote"></p>
       <div class="set-btns">
         <button class="btn btn-cream" id="newOppBtn">새 상대 찾기</button>
-        <button class="btn btn-orange" id="rematchBtn">같은 상대와 한 판 더</button>
+        <button class="btn btn-orange" id="rematchBtn">한 판 더</button>
       </div>
       <div class="center">
         <button class="btn-link" id="viewBoardBtn">판 다시 보기</button>

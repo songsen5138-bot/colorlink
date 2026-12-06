@@ -177,9 +177,7 @@ h2 { font-size: 24px; }
 .conn { position: fixed; top: 8px; right: 8px; background: #999; color: #fff; font-size: 12px; padding: 3px 10px; border-radius: 99px; display: none; z-index: 40; }
 .conn.show { display: block; }
 
-@media (max-height: 700px) {
-  .stat .v { font-size: 17px; } .player-card { padding: 6px 8px; } .g-timer .t-num { font-size: 26px; }
-}
+
 
 /* 5초 카운트다운 */
 .board-frame { position: relative; }
@@ -221,3 +219,27 @@ body.in-game .sound-btn { display: none; }
 .ana-list { padding-left: 20px; margin: 4px 0; }
 .ana-list li { font-size: 15px; line-height: 1.5; margin: 6px 0; }
 #board { border-radius: 4px; }
+
+/* ---- 작게 다듬기 (글자·정보 칸 줄이고 보드 키우기) ---- */
+#app { padding-left: 7px; padding-right: 7px; }
+.g-header { margin-top: -10px; margin-bottom: 4px; }
+.g-rule { font-size: 12px; padding-top: 6px; }
+.g-timer { min-width: 74px; padding: 5px 10px 4px; border-radius: 0 0 18px 18px; }
+.t-label { font-size: 11px; } .t-num { font-size: 24px; }
+.hdr-btns .round-btn { width: 40px; height: 40px; }
+.round-btn small { font-size: 10px; }
+.player-card { padding: 4px 8px; gap: 8px; border-radius: 16px; border-width: 2px; box-shadow: 0 3px 0 #E0BE86; }
+.player-card .who { flex: 0 0 84px; }
+.player-card .pname { font-size: 14px; }
+.player-card .ptag { font-size: 10px; padding: 0 6px; }
+.stats { gap: 4px; }
+.stat { padding: 2px 2px; border-radius: 10px; border-width: 1px; }
+.stat .k { font-size: 10px; } .stat .v { font-size: 16px; } .stat.big .v { font-size: 17px; }
+.winbar-wrap { margin: 6px 2px 5px; }
+.winbar { height: 18px; border-width: 2px; }
+.wb-text { font-size: 11px; } .wb-caption { font-size: 11px; margin-top: 1px; }
+.board-frame { padding: 5px; border-radius: 16px; }
+.g-log { font-size: 11px; min-height: 16px; margin: 4px 0; }
+.ana-why { font-size: 15px; color: var(--brown); margin: 2px 0 6px; }
+.ana-list li { font-size: 15px; margin: 4px 0; }
+.result-score .rs { padding: 6px 12px; } .rs .v { font-size: 26px; }

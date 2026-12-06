@@ -1,5 +1,5 @@
 // ===================== 게임 규칙 계산 · 승패 분석 (화면과 상관없는 순수 계산) =====================
-const DEFAULT_SETTINGS = { length: 6, board: "10x10", chooser_first: true, mode: "long", turn_sec: 10 };
+const DEFAULT_SETTINGS = { length: 6, board: "10x10", chooser_first: true, mode: "long", turn_sec: 20 };
 const BOARD_SIZE = { "5x5": [5, 5], "10x10": [10, 10], "5x10": [10, 5] };   // [세로 줄 수, 가로 칸 수] — 5x10은 가로 5 · 세로 10
 const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 const RPS_MS = 15000, SETTINGS_MS = 40000;
@@ -132,7 +132,7 @@ function analyze(m, me) {
   }
   if (L >= 7) set.push(`연결하는 블록의 수를 줄여 보세요 (${L}칸 → 5~6칸). 선이 짧을수록 그을 수 있는 선이 많아지고, 모양을 내 뜻대로 만들기 쉬워요.`);
   if (s.board === "5x5") set.push("보드를 10×10으로 키워 보세요. 판이 작으면 선이 몇 개 안 들어가서 운이 크게 작용해요.");
-  if (autoMe > 0 || s.turn_sec === 5) set.push(`한 턴 시간을 늘려 보세요 (${s.turn_sec}초 → 15초). 생각할 시간이 길면 원하는 모양으로 그을 수 있어요.`);
+  if (autoMe > 0 || s.turn_sec === 15) set.push(`한 턴 시간을 늘려 보세요 (${s.turn_sec}초 → 25초). 생각할 시간이 길면 원하는 모양으로 그을 수 있어요.`);
   if (long && compact > straight && myLinePer.length) set.push("이기는 방법을 '둘레 짧게'로 바꿔 보세요. 블록을 뭉쳐 그리는 내 습관에는 둘레 짧게가 더 잘 맞아요.");
   if (!long && straight > compact && myLinePer.length) set.push("이기는 방법을 '둘레 길게'로 바꿔 보세요. 블록을 일자로 길게 그리는 내 습관에는 둘레 길게가 더 잘 맞아요.");
   if (!set.length) set.push(iWon ? "지금 설정이 나에게 잘 맞아요. 다음에 가위바위보에서 이기면 같은 설정으로 해 보세요!" : "설정보다는 그리는 방법을 바꿔 보는 게 좋아요. 아래 작전을 참고하세요.");
@@ -152,7 +152,23 @@ function analyze(m, me) {
   const headline = draw ? "무승부! 두 사람의 둘레가 똑같아요"
     : iWon ? (good(effShape) && Math.abs(effShape) >= Math.abs(effLines) ? "블록 모양으로 이겼어요!" : "선 개수에서 앞서서 이겼어요!")
       : (Math.abs(effLines) > Math.abs(effShape) ? "선 개수에서 밀렸어요" : "블록 모양에서 밀렸어요");
-  return { iWon, draw, headline, A, B, reasons, set, play, L, mode, total };
+  // ---- 짧은 요약 : 원인 한 줄 + 제안 2~3개
+  const why = dLines === 0 && dShared === 0 ? "선 개수도, 블록 모양도 똑같았어요."
+    : `둘레 차이 ${fmt(A.perimeter - B.perimeter)} = 선 개수 ${fmt(effLines)} + 블록 모양 ${fmt(effShape)}`;
+  const tips = [];
+  if (!iWon) {
+    if (parityHurt) tips.push(long ? "다음엔 선공(빨강)을 골라 보세요" : "다음엔 후공(파랑)을 골라 보세요");
+    if (parityHurt) tips.push(`연결하는 칸 수를 바꿔 보세요 (지금 ${L}칸)`);
+    if (!good(effShape) && dShared !== 0) tips.push(long ? "블록을 일자로 길게, 서로 떨어뜨려 그어 보세요" : "블록을 네모나게 접고, 내 블록에 붙여 그어 보세요");
+    if (autoMe > 0) tips.push("한 턴 시간을 늘려 보세요 (25초)");
+    if (long && compact > straight && myLinePer.length) tips.push("이기는 방법을 '둘레 짧게'로 바꿔 보세요");
+    if (!long && straight > compact && myLinePer.length) tips.push("이기는 방법을 '둘레 길게'로 바꿔 보세요");
+  } else {
+    tips.push(good(effShape) && dShared !== 0 ? (long ? "일자로 길게 그린 작전이 잘 통했어요" : "뭉쳐서 붙인 작전이 잘 통했어요") : "마지막 선을 유리하게 가져갔어요");
+    tips.push("가위바위보에서 이기면 같은 설정으로 다시 해 보세요");
+  }
+  if (tips.length < 2) tips.push(long ? "상대가 길게 그을 넓은 빈 공간을 먼저 잘라 보세요" : "상대 블록 옆 빈자리를 먼저 막아 보세요");
+  return { iWon, draw, headline, A, B, reasons, set, play, L, mode, total, why, tips: tips.slice(0, 3) };
 }
 function fmt(v) { return (v > 0 ? "+" : "") + v; }
 
