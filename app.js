@@ -7,6 +7,7 @@ const store = net.mode === "local" ? sessionStorage : localStorage;   // 체험 
 let uid = store.getItem("cl_uid");
 if (!uid) { uid = "u" + Math.random().toString(36).slice(2, 10); store.setItem("cl_uid", uid); }
 let myName = store.getItem("cl_name") || "";
+const sid = "s" + Math.random().toString(36).slice(2, 8);     // 이 화면(탭)만의 번호 — 새로고침해도 접속 표시가 지워지지 않게
 
 let mid = null, M = null, unsubMatch = null;
 let drawing = [], lastLineCount = -1, lastTurn = -1, lastPhase = "", pointerDown = false;
@@ -31,8 +32,8 @@ function closeModals() { document.querySelectorAll(".modal").forEach((m) => m.cl
 
 // ------------------------------------------------ 접속 표시
 async function presence() {
-  await net.set(`online/${uid}`, { name: myName || "?", ts: net.now() });
-  net.onDisconnectRemove(`online/${uid}`);
+  await net.set(`online/${uid}/${sid}`, { name: myName || "?", ts: net.now() });
+  net.onDisconnectRemove(`online/${uid}/${sid}`);
 }
 net.on("online", (v) => { $("onlineCount").textContent = v ? Object.keys(v).length : 0; });
 
@@ -119,7 +120,7 @@ function attachMatch(id) {
   mid = id; M = null; lastLineCount = -1; lastTurn = -1; lastPhase = ""; drawing = []; resultShownFor = "";
   if (!id) { Music.stop(); if (!inQueue && myName) goHome(); return; }
   inQueue = false; clearInterval(queueTimer); net.remove(`queue/${uid}`);
-  net.set(`matches/${id}/online/${uid}`, true); net.onDisconnectRemove(`matches/${id}/online/${uid}`);
+  net.set(`matches/${id}/online/${uid}/${sid}`, true); net.onDisconnectRemove(`matches/${id}/online/${uid}/${sid}`);
   unsubMatch = net.on(`matches/${id}`, (m) => {
     if (!m) { net.set(`players/${uid}/match`, null); return; }
     M = m; render();
