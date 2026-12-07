@@ -378,16 +378,18 @@ function card(el, pel, name, team, st, isMe, turn, online) {
     </div>${online ? "" : '<span class="offline">연결 끊김</span>'}`;
 }
 function winBar(st, mode, me) {
-  const a = st[0].perimeter, b = st[1].perimeter;
-  let red = 50;
-  if (a + b > 0) red = mode === "long" ? (a / (a + b)) * 100 : (b / (a + b)) * 100;
-  red = Math.max(4, Math.min(96, red));
-  $("wbRed").style.width = red + "%";
-  $("wbText").textContent = `빨강 ${Math.round(red)} : ${100 - Math.round(red)} 파랑`;
-  let cap;
-  if (a === b) cap = a === 0 ? "아직 팽팽해요" : "둘레가 똑같아요! 팽팽해요";
-  else { const lead = mode === "long" ? (a > b ? 0 : 1) : (a < b ? 0 : 1); cap = (lead === me ? "😺 내가 이기고 있어요" : "🙀 상대가 앞서고 있어요") + ` (${LABEL.mode(mode)})`; }
-  $("wbCaption").textContent = cap;
+  const box = $("diffBox"), mine = st[me].perimeter, theirs = st[1 - me].perimeter;
+  let txt, lead = null;
+  if (M && M.phase === "over") txt = "더 이상 선을 그을 자리가 없어요. 게임 끝!";
+  else if (mine === theirs) txt = mine === 0 ? "아직 아무도 선을 긋지 않았어요" : "두 사람의 둘레가 똑같아요";
+  else {
+    const n = Math.abs(mine - theirs), word = mode === "long" ? "길어요" : "짧아요";
+    const winning = mode === "long" ? (mine > theirs ? me : 1 - me) : (mine < theirs ? me : 1 - me);
+    lead = winning;
+    txt = `${winning === me ? "나의" : "상대의"} 둘레가 ${n}만큼 더 ${word}`;
+  }
+  box.textContent = txt;
+  box.className = "diff-box" + (M && M.phase === "over" ? " over" : lead === null ? "" : lead === me ? " me t" + me : " opp t" + (1 - me));
 }
 
 // ---- 보드

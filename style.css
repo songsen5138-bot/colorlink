@@ -314,3 +314,9 @@ body.in-game .sound-btn { display: none; }
 .zone.bottom .perim-box.big { align-self: flex-start; }
 .perim-box.big .k { font-size: 13px; }
 .perim-box.big .v { font-size: 46px; }
+/* 둘레 차이 알림 상자 (비율 막대 대신) */
+.diff-box { margin: 8px 2px 6px; padding: 8px 12px; text-align: center; font-size: 18px; color: var(--brown);
+  background: #FFF8EA; border: 3px solid #F1E0C2; border-radius: 16px; box-shadow: 0 3px 0 #E0BE86; }
+.diff-box.t0 { border-color: #F2675A; color: #C8463A; background: #FFF1EF; }
+.diff-box.t1 { border-color: #4C9CEF; color: #2F6FBF; background: #EEF5FF; }
+.diff-box.over { border-color: #B98A5E; background: #FFF3DC; }
