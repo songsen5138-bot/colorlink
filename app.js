@@ -354,8 +354,8 @@ function renderGame(m) {
   }
   $("gRule").innerHTML = `${s.length}칸 연결 · ${LABEL.board(s.board)}<br>${LABEL.mode(s.mode)} · ${s.turn_sec}초`;
   const st = [teamStats(lines, 0), teamStats(lines, 1)];
-  card($("oppCard"), m.names[o], op, st[op], false, m.phase === "game" && m.turn === op, !!(m.online && m.online[o]));
-  card($("meCard"), myName, me, st[me], true, m.phase === "game" && m.turn === me, true);
+  card($("oppCard"), $("oppPerim"), m.names[o], op, st[op], false, m.phase === "game" && m.turn === op, !!(m.online && m.online[o]));
+  card($("meCard"), $("mePerim"), myName, me, st[me], true, m.phase === "game" && m.turn === me, true);
   winBar(st, s.mode, me);
   $("gLog").textContent = m.log || "";
   drawBoard();
@@ -364,11 +364,12 @@ function renderGame(m) {
     if (lastPhase !== "over" || $("resultModal").classList.contains("show")) showResult(m);
   } else $("resultModal").classList.remove("show");
 }
-function card(el, name, team, st, isMe, turn, online) {
+function card(el, pel, name, team, st, isMe, turn, online) {
   const T = TEAM[team];
-  el.classList.toggle("turn", turn);
-  el.innerHTML = `<div class="perim-box" style="border-color:${T.main};background:${T.main}"><div class="k">전체 둘레</div><div class="v">${st.perimeter}</div></div>
-    ${catAvatar(team, 38, turn ? "wow" : "")}
+  el.classList.toggle("turn", turn); pel.classList.toggle("turn", turn);
+  pel.style.background = pel.style.borderColor = T.main;
+  pel.innerHTML = `<div class="k">전체 둘레</div><div class="v">${st.perimeter}</div>`;
+  el.innerHTML = `${catAvatar(team, 38, turn ? "wow" : "")}
     <div class="who"><div class="pname">${isMe ? '<b class="me-dot">나</b>' : ""}${esc(name)}</div>
       <span class="ptag" style="background:${T.main}">${T.name} · ${team === 0 ? "선공" : "후공"}</span></div>
     <div class="stats">
@@ -393,7 +394,7 @@ function winBar(st, mode, me) {
 function geom() {
   const [rows, cols] = dims(M.settings);
   const W = Math.min($("app").clientWidth - 14, 560);
-  const Hmax = Math.max(260, window.innerHeight - 350);
+  const Hmax = Math.max(260, window.innerHeight - 330);
   return { rows, cols, cs: Math.floor(Math.min(W / cols, Hmax / rows)) };
 }
 function drawBoard() {

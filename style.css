@@ -278,3 +278,10 @@ body.in-game .sound-btn { display: none; }
 .who-chip small { margin-left: 4px; font-size: 11px; color: #999; }
 .who-empty { font-size: 13px; color: var(--brown2); padding: 4px 2px; }
 #inviteTitle { font-size: 22px; word-break: keep-all; }
+/* 전체 둘레 상자를 카드 밖으로 따로 */
+.pc-row { display: flex; align-items: center; gap: 8px; }
+.pc-row .player-card { flex: 1; min-width: 0; padding: 4px 8px; }
+.pc-row .perim-box { flex: 0 0 72px; height: 72px; }
+.perim-box.turn { box-shadow: 0 0 0 4px rgba(247,154,62,.35), inset 0 -4px 0 rgba(0,0,0,.12); }
+.player-card .stats { flex: 0 0 96px; }
+.pc-row .stat .v { font-size: 16px; }
