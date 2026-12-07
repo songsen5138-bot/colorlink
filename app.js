@@ -11,7 +11,7 @@ const sid = "s" + Math.random().toString(36).slice(2, 8);     // 이 화면(탭)
 
 let mid = null, M = null, unsubMatch = null;
 let drawing = [], lastLineCount = -1, lastTurn = -1, lastPhase = "", pointerDown = false;
-let resultShownFor = "", queueTimer = null, inQueue = false;
+let resultShownFor = "", queueTimer = null, inQueue = false, atLogin = false, quitHandled = "";
 
 const LABEL = {
   board: (v) => ({ "5x5": "5×5", "10x10": "10×10", "5x10": "5×10" }[v]),
@@ -35,7 +35,81 @@ async function presence() {
   await net.set(`online/${uid}/${sid}`, { name: myName || "?", ts: net.now() });
   net.onDisconnectRemove(`online/${uid}/${sid}`);
 }
-net.on("online", (v) => { $("onlineCount").textContent = v ? Object.keys(v).length : 0; });
+let onlineData = null;
+net.on("online", (v) => { onlineData = v; $("onlineCount").textContent = v ? Object.keys(v).length : 0; renderWho(); });
+function renderWho() {
+  const v = onlineData || {};
+  const people = Object.entries(v).filter(([u]) => u !== uid).map(([u, sids]) => {
+    const list = Object.values(sids || {}).filter((x) => x && typeof x === "object");
+    const name = (list.find((x) => x.name && x.name !== "?") || {}).name;
+    return { u, name, busy: list.some((x) => x.busy) };
+  }).filter((p) => p.name);
+  $("whoList").innerHTML = people.length
+    ? people.map((p) => `<button class="who-chip${p.busy ? " busy" : ""}" data-u="${p.u}" data-n="${esc(p.name)}" ${p.busy ? "disabled" : ""}>🐾 ${esc(p.name)}${p.busy ? "<small>게임 중</small>" : ""}</button>`).join("")
+    : '<div class="who-empty">아직 다른 친구가 없어요</div>';
+  document.querySelectorAll("#whoList .who-chip").forEach((b) => b.onclick = () => { Music.unlock(); sendInvite(b.dataset.u, b.dataset.n ? b.dataset.n.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'") : ""); });
+}
+
+// ------------------------------------------------ 아이디를 눌러 대결 신청 → 상대가 수락하면 시작
+const INVITE_MS = 30000;
+let pendingInvite = null, incoming = null, inviteTimer = null;
+async function sendInvite(toUid, toName) {
+  if (pendingInvite || mid) return;
+  if (inQueue) await cancelQueue();
+  pendingInvite = { uid: toUid, name: toName };
+  await net.set(`invites/${toUid}/${uid}`, { name: myName, ts: net.now() });
+  net.onDisconnectRemove(`invites/${toUid}/${uid}`);
+  $("waitText").textContent = `${toName} 님의 대답을 기다리는 중이에요… (30초)`;
+  $("waitModal").classList.add("show");
+  clearTimeout(inviteTimer);
+  inviteTimer = setTimeout(() => { if (pendingInvite) { cancelInvite(); toast("대답이 없어요. 다른 친구에게 신청해 보세요"); } }, INVITE_MS);
+}
+async function cancelInvite() {
+  const p = pendingInvite; pendingInvite = null; clearTimeout(inviteTimer);
+  $("waitModal").classList.remove("show");
+  if (p) await net.remove(`invites/${p.uid}/${uid}`);
+}
+$("waitCancelBtn").onclick = () => cancelInvite();
+// 내가 보낸 신청에 대한 대답 (거절)
+net.on(`inviteReplies/${uid}`, (v) => {
+  if (!v) return;
+  net.remove(`inviteReplies/${uid}`);
+  if (pendingInvite && v.from === pendingInvite.uid) {
+    const nm = pendingInvite.name;
+    pendingInvite = null; clearTimeout(inviteTimer); $("waitModal").classList.remove("show");
+    toast(v.ans === "busy" ? `${nm} 님은 지금 게임 중이에요` : `${nm} 님이 거절했어요`);
+  }
+});
+// 나에게 온 신청
+net.on(`invites/${uid}`, (v) => {
+  const now = net.now();
+  const list = Object.entries(v || {}).filter(([k, x]) => x && now - (x.ts || 0) < INVITE_MS).sort((a, b) => b[1].ts - a[1].ts);
+  if (incoming && !list.some(([k]) => k === incoming.from)) { incoming = null; $("inviteModal").classList.remove("show"); }
+  if (!list.length || incoming) return;
+  const [from, x] = list[0];
+  if (mid) { replyInvite(from, "busy"); return; }
+  incoming = { from, name: x.name, ts: x.ts };
+  $("inviteCat").innerHTML = catAvatar(1, 72, "wow");
+  $("inviteTitle").textContent = `${x.name} 님이 대결을 신청했어요!`;
+  $("inviteModal").classList.add("show");
+});
+async function replyInvite(from, ans) {
+  await net.remove(`invites/${uid}/${from}`);
+  if (ans !== "yes") await net.set(`inviteReplies/${from}`, { from: uid, ans, ts: net.now() });
+}
+$("inviteNoBtn").onclick = async () => { const i = incoming; incoming = null; $("inviteModal").classList.remove("show"); if (i) await replyInvite(i.from, "no"); };
+$("inviteYesBtn").onclick = async () => {
+  Music.unlock();
+  const i = incoming; incoming = null; $("inviteModal").classList.remove("show");
+  if (!i) return;
+  if (net.now() - i.ts > INVITE_MS) { toast("신청 시간이 지났어요"); await replyInvite(i.from, "no"); return; }
+  if (await net.get(`players/${i.from}/match`)) { toast("상대가 이미 다른 게임을 하고 있어요"); await net.remove(`invites/${uid}/${i.from}`); return; }
+  if (pendingInvite) await cancelInvite();
+  if (inQueue) { inQueue = false; clearInterval(queueTimer); await net.remove(`queue/${uid}`); }
+  await net.remove(`invites/${uid}/${i.from}`);
+  await createMatch({ uid: i.from, name: i.name });
+};
+setInterval(() => { if (incoming && net.now() - incoming.ts > INVITE_MS) { incoming = null; $("inviteModal").classList.remove("show"); } }, 1000);
 
 // ------------------------------------------------ 아이디 만들기
 async function claimName(name) {
@@ -58,7 +132,7 @@ $("joinBtn").onclick = async () => {
   $("joinBtn").disabled = false;
   if (!ok) { $("joinMsg").textContent = "지금 접속 중인 친구가 쓰는 아이디예요. 다른 아이디를 써 주세요."; return; }
   if (myName && myName !== name) net.remove(`names/${keyOf(myName)}`);
-  myName = name; store.setItem("cl_name", name);
+  myName = name; store.setItem("cl_name", name); atLogin = false;
   $("joinMsg").textContent = "";
   await presence();
   goHome();
@@ -109,7 +183,7 @@ async function createMatch(p) {
   await net.set(`players/${p.uid}/match`, id);
   await net.set(`players/${uid}/match`, id);
 }
-$("quickBtn").onclick = () => { Music.unlock(); startQueue(); };
+$("quickBtn").onclick = async () => { Music.unlock(); if (pendingInvite) await cancelInvite(); startQueue(); };
 $("cancelQueueBtn").onclick = cancelQueue;
 
 // ------------------------------------------------ 경기 연결
@@ -118,7 +192,10 @@ function attachMatch(id) {
   if (id === mid) return;
   if (unsubMatch) { unsubMatch(); unsubMatch = null; }
   mid = id; M = null; lastLineCount = -1; lastTurn = -1; lastPhase = ""; drawing = []; resultShownFor = "";
-  if (!id) { Music.stop(); if (!inQueue && myName) goHome(); return; }
+  if (myName && !atLogin) net.update(`online/${uid}/${sid}`, { busy: !!id });
+  if (!id) { Music.stop(); if (!inQueue && myName && !atLogin) goHome(); return; }
+  if (pendingInvite) { const p = pendingInvite; pendingInvite = null; clearTimeout(inviteTimer); net.remove(`invites/${p.uid}/${uid}`); }
+  incoming = null; $("waitModal").classList.remove("show"); $("inviteModal").classList.remove("show");
   inQueue = false; clearInterval(queueTimer); net.remove(`queue/${uid}`);
   net.set(`matches/${id}/online/${uid}/${sid}`, true); net.onDisconnectRemove(`matches/${id}/online/${uid}/${sid}`);
   unsubMatch = net.on(`matches/${id}`, (m) => {
@@ -198,6 +275,13 @@ setInterval(() => {
 // ------------------------------------------------ 그리기 (공통)
 function render() {
   const m = M;
+  if (m.phase === "quit") {
+    if (quitHandled !== mid) {
+      quitHandled = mid;
+      if (m.quitter !== uid) { toast(`${m.names[m.quitter] || "상대"} 님이 게임을 그만했어요`); closeModals(); Music.stop(); leaveMatch(); }
+    }
+    return;
+  }
   if (m.phase === "rps") renderRps(m);
   else if (m.phase === "settings") renderSettings(m);
   else renderGame(m);
@@ -283,13 +367,13 @@ function renderGame(m) {
 function card(el, name, team, st, isMe, turn, online) {
   const T = TEAM[team];
   el.classList.toggle("turn", turn);
-  el.innerHTML = `${catAvatar(team, 38, turn ? "wow" : "")}
+  el.innerHTML = `<div class="perim-box" style="border-color:${T.main};background:${T.main}"><div class="k">전체 둘레</div><div class="v">${st.perimeter}</div></div>
+    ${catAvatar(team, 38, turn ? "wow" : "")}
     <div class="who"><div class="pname">${isMe ? '<b class="me-dot">나</b>' : ""}${esc(name)}</div>
       <span class="ptag" style="background:${T.main}">${T.name} · ${team === 0 ? "선공" : "후공"}</span></div>
     <div class="stats">
       <div class="stat"><div class="k">선</div><div class="v">${st.lines}</div></div>
       <div class="stat"><div class="k">칸</div><div class="v">${st.cells}</div></div>
-      <div class="stat big"><div class="k">전체둘레</div><div class="v" style="color:${T.dark}">${st.perimeter}</div></div>
     </div>${online ? "" : '<span class="offline">연결 끊김</span>'}`;
 }
 function winBar(st, mode, me) {
@@ -309,7 +393,7 @@ function winBar(st, mode, me) {
 function geom() {
   const [rows, cols] = dims(M.settings);
   const W = Math.min($("app").clientWidth - 14, 560);
-  const Hmax = Math.max(260, window.innerHeight - 300);
+  const Hmax = Math.max(260, window.innerHeight - 350);
   return { rows, cols, cs: Math.floor(Math.min(W / cols, Hmax / rows)) };
 }
 function drawBoard() {
@@ -405,6 +489,27 @@ async function leaveMatch() {
 }
 $("newOppBtn").onclick = async () => { closeModals(); await leaveMatch(); startQueue(); };
 $("homeBtn").onclick = async () => { closeModals(); await leaveMatch(); goHome(); };
+// ---- 그만하기 → 아이디(로그인) 화면으로
+$("quitBtn").onclick = () => $("quitModal").classList.add("show");
+$("quitYesBtn").onclick = async () => {
+  closeModals(); Music.stop();
+  atLogin = true;
+  const id = mid;
+  if (id) {
+    quitHandled = id;
+    await net.tx(`matches/${id}`, (m) => {
+      if (!m) return m;
+      m.left = { ...(m.left || {}), [uid]: true };
+      if (m.phase !== "over") { m.phase = "quit"; m.quitter = uid; m.deadline = 0; m.preview = null; }
+      if (m.players.every((p) => m.left[p])) return null;
+      return m;
+    });
+    await net.set(`players/${uid}/match`, null);
+  }
+  await net.remove(`online/${uid}/${sid}`);
+  $("nameInput").value = myName; $("joinMsg").textContent = "";
+  show("join");
+};
 $("viewBoardBtn").onclick = () => $("resultModal").classList.remove("show");
 $("gTimer").onclick = () => { if (M && M.phase === "over") showResult(M); };
 

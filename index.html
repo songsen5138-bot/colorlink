@@ -36,6 +36,10 @@
       <p class="hint">버튼을 누르면 지금 기다리는 친구와 자동으로 짝이 돼요</p>
       <button id="quickBtn" class="btn btn-orange big">⚔️ 빠른 대전 시작</button>
       <div class="online-line">🟢 지금 <b id="onlineCount">1</b>명 접속 중</div>
+      <div class="who-box">
+        <div class="who-title">접속한 친구 <small>· 아이디를 누르면 대결 신청을 보내요</small></div>
+        <div class="who-list" id="whoList"></div>
+      </div>
       <div class="set-btns">
         <button id="inviteBtn" class="btn btn-cream">📱 친구 부르기<br><small class="qr-sub">(QR코드)</small></button>
         <button id="renameBtn" class="btn btn-cream">아이디 바꾸기</button>
@@ -63,7 +67,7 @@
       <div class="vs-name opp" id="rpsOpp"></div>
     </div>
     <div class="card center">
-      <div class="tab-timer" id="rpsTimer">15</div>
+      <div class="tab-timer" id="rpsTimer">30</div>
       <h2 id="rpsTitle">가위바위보!</h2>
       <p class="hint">이긴 사람이 게임 규칙을 정해요</p>
       <div class="rps-row">
@@ -89,7 +93,7 @@
           <h2 id="setTitle">게임 설정</h2>
           <p class="hint" id="setHint"></p>
         </div>
-        <div class="tab-timer small" id="setTimer">40</div>
+        <div class="tab-timer small" id="setTimer">100</div>
       </div>
       <div id="setGroups"></div>
       <div class="set-btns" id="setBtns">
@@ -123,7 +127,7 @@
     <div class="g-log" id="gLog"></div>
 
     <div class="player-card me" id="meCard"></div>
-
+    <div class="g-foot"><button class="quit-btn" id="quitBtn">그만하기</button></div>
 
   </section>
 
@@ -159,6 +163,38 @@
         <button class="btn-link" id="viewBoardBtn">판 다시 보기</button>
         <button class="btn-link" id="homeBtn">처음 화면으로</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal" id="quitModal">
+    <div class="modal-card center">
+      <h2>게임을 그만할까요?</h2>
+      <p class="hint">그만하면 이번 게임은 끝나고 처음(아이디) 화면으로 돌아가요.</p>
+      <div class="set-btns">
+        <button class="btn btn-cream" data-close>계속하기</button>
+        <button class="btn btn-orange" id="quitYesBtn">그만하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="inviteModal">
+    <div class="modal-card center">
+      <div id="inviteCat"></div>
+      <h2 id="inviteTitle"></h2>
+      <p class="hint">수락하면 바로 가위바위보로 시작해요</p>
+      <div class="set-btns">
+        <button class="btn btn-cream" id="inviteNoBtn">거절</button>
+        <button class="btn btn-orange" id="inviteYesBtn">수락</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="waitModal">
+    <div class="modal-card center">
+      <h2>대결 신청을 보냈어요</h2>
+      <p class="hint" id="waitText"></p>
+      <div class="dots"><span></span><span></span><span></span></div>
+      <button class="btn btn-cream" id="waitCancelBtn">신청 취소</button>
     </div>
   </div>
 

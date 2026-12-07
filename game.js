@@ -2,7 +2,7 @@
 const DEFAULT_SETTINGS = { length: 6, board: "10x10", chooser_first: true, mode: "long", turn_sec: 20 };
 const BOARD_SIZE = { "5x5": [5, 5], "10x10": [10, 10], "5x10": [10, 5] };   // [세로 줄 수, 가로 칸 수] — 5x10은 가로 5 · 세로 10
 const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-const RPS_MS = 15000, SETTINGS_MS = 40000;
+const RPS_MS = 30000, SETTINGS_MS = 100000;
 
 const asArr = (v) => (Array.isArray(v) ? v : v ? Object.values(v) : []);   // Firebase는 배열을 객체로 돌려줄 수 있음
 function linesOf(m) { return asArr(m.lines).map((l) => ({ cells: asArr(l.cells).map((c) => [c[0], c[1]]), owner: l.owner, auto: !!l.auto })); }

@@ -246,3 +246,35 @@ body.in-game .sound-btn { display: none; }
 #gRule { visibility: hidden; }
 #inviteBtn { line-height: 1.25; }
 #inviteBtn .qr-sub { font-size: 0.8em; opacity: .85; }
+
+/* ---- 전체 둘레 크게 · 점수 막대 키우기 ---- */
+.player-card { padding: 6px 8px; gap: 8px; position: relative; }
+.perim-box { flex: 0 0 76px; height: 76px; border-radius: 20px; border: 3px solid; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,.12); }
+.perim-box .k { font-size: 11px; opacity: .95; white-space: nowrap; }
+.perim-box .v { font-size: 40px; line-height: 1; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.player-card .who { flex: 1 1 auto; min-width: 0; }
+.player-card .stats { flex: 0 0 104px; grid-template-columns: repeat(2, 1fr); }
+.stat .v { font-size: 18px; }
+.winbar-wrap { margin: 8px 2px 6px; }
+.winbar { height: 32px; border-width: 3px; }
+.wb-text { font-size: 15px; }
+.wb-caption { font-size: 12px; margin-top: 2px; }
+/* 그만하기 */
+.g-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+.quit-btn { font-family: inherit; font-size: 14px; color: #fff; background: #B98A5E; border: none; border-radius: 99px;
+  padding: 7px 18px; box-shadow: 0 3px 0 #8C6440; cursor: pointer; }
+.quit-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8C6440; }
+/* 접속한 친구 목록 */
+.who-box { margin-top: 10px; background: #FFF8EA; border: 2px solid #F1E0C2; border-radius: 18px; padding: 10px; text-align: left; }
+.who-title { font-size: 15px; color: var(--brown); margin-bottom: 8px; }
+.who-title small { font-size: 12px; color: var(--brown2); }
+.who-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow: auto; }
+.who-chip { font-family: inherit; font-size: 15px; background: #fff; color: var(--brown); border: 2px solid #F2C48A;
+  border-radius: 99px; padding: 5px 12px; cursor: pointer; box-shadow: 0 2px 0 #E3C99C; }
+.who-chip:active { transform: translateY(2px); box-shadow: none; }
+.who-chip.busy { opacity: .55; cursor: default; border-color: #ddd; }
+.who-chip small { margin-left: 4px; font-size: 11px; color: #999; }
+.who-empty { font-size: 13px; color: var(--brown2); padding: 4px 2px; }
+#inviteTitle { font-size: 22px; word-break: keep-all; }
