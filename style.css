@@ -298,3 +298,13 @@ body.in-game .sound-btn { display: none; }
 .perim-box.big .v { font-size: 52px; }
 .zone.bottom .perim-box.big { margin-top: 0; }
 .zone.bottom .g-foot { margin-top: 6px; }
+/* 이름 옆에 팀 표시 */
+.player-card .who { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+.player-card .pname { font-size: 16px; min-width: 0; flex: 0 1 auto; }
+.player-card .ptag { font-size: 13px; padding: 2px 8px; flex: 0 0 auto; }
+.pc-row .stats, .zone .player-card .stats { flex: 0 0 84px; gap: 4px; }
+.zone .player-card { gap: 6px; }
+.perim-box.big { flex-basis: 100px; width: 100px; }
+.player-card .ptag { padding: 1px 7px; }
+.player-card .me-dot { font-size: 11px; padding: 0 4px; margin-right: 3px; }
+.zone .player-card { padding-left: 10px; }

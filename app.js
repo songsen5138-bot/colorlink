@@ -369,8 +369,7 @@ function card(el, pel, name, team, st, isMe, turn, online) {
   el.classList.toggle("turn", turn); pel.classList.toggle("turn", turn);
   pel.style.background = pel.style.borderColor = T.main;
   pel.innerHTML = `<div class="k">전체 둘레</div><div class="v">${st.perimeter}</div>`;
-  el.innerHTML = `${catAvatar(team, 38, turn ? "wow" : "")}
-    <div class="who"><div class="pname">${isMe ? '<b class="me-dot">나</b>' : ""}${esc(name)}</div>
+  el.innerHTML = `<div class="who"><div class="pname">${isMe ? '<b class="me-dot">나</b>' : ""}${esc(name)}</div>
       <span class="ptag" style="background:${T.main}">${T.name} · ${team === 0 ? "선공" : "후공"}</span></div>
     <div class="stats">
       <div class="stat"><div class="k">선</div><div class="v">${st.lines}</div></div>
