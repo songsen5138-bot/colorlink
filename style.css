@@ -308,3 +308,9 @@ body.in-game .sound-btn { display: none; }
 .player-card .ptag { padding: 1px 7px; }
 .player-card .me-dot { font-size: 11px; padding: 0 4px; margin-right: 3px; }
 .zone .player-card { padding-left: 10px; }
+/* 전체 둘레 상자 높이 줄이기 */
+.perim-box.big { align-self: center; height: 84px; min-height: 0; margin-top: 0; border-radius: 20px; }
+.zone:not(.bottom) .perim-box.big { align-self: flex-end; }
+.zone.bottom .perim-box.big { align-self: flex-start; }
+.perim-box.big .k { font-size: 13px; }
+.perim-box.big .v { font-size: 46px; }
