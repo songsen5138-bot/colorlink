@@ -357,7 +357,7 @@ function renderGame(m) {
   card($("oppCard"), $("oppPerim"), m.names[o], op, st[op], false, m.phase === "game" && m.turn === op, !!(m.online && m.online[o]));
   card($("meCard"), $("mePerim"), myName, me, st[me], true, m.phase === "game" && m.turn === me, true);
   winBar(st, s.mode, me);
-  $("gLog").textContent = m.log || "";
+  $("gLog").textContent = m.phase === "over" ? "" : (m.log || "");
   drawBoard();
   if (m.phase === "over") {
     if (lastPhase === "game") { const w = m.result.winner; Music.jingle(w === null ? null : w === me); }
