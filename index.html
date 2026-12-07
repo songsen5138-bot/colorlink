@@ -106,16 +106,20 @@
 
   <!-- ============ 게임 ============ -->
   <section id="scr-game" class="screen game">
+    <div class="zone">
+      <div class="perim-box big" id="oppPerim"></div>
+      <div class="zone-right">
     <header class="g-header">
-      <div class="g-rule" id="gRule"></div>
-      <div class="g-timer" id="gTimer"><div class="t-label" id="gTurnLabel">내 차례</div><div class="t-num" id="gTimeNum">10</div></div>
-      <div class="hdr-btns">
-        <button class="round-btn" id="soundBtn2" aria-label="배경음악"><span id="soundIco2">🔊</span><small>소리</small></button>
-        <button class="round-btn" id="helpBtn2" aria-label="게임 설명"><span class="paw-ico"></span><small>설명</small></button>
+          <div class="g-rule" id="gRule"></div>
+          <div class="g-timer" id="gTimer"><div class="t-label" id="gTurnLabel">내 차례</div><div class="t-num" id="gTimeNum">10</div></div>
+          <div class="hdr-btns">
+            <button class="round-btn" id="soundBtn2" aria-label="배경음악"><span id="soundIco2">🔊</span><small>소리</small></button>
+            <button class="round-btn" id="helpBtn2" aria-label="게임 설명"><span class="paw-ico"></span><small>설명</small></button>
+          </div>
+        </header>
+        <div class="player-card opp" id="oppCard"></div>
       </div>
-    </header>
-
-    <div class="pc-row"><div class="perim-box" id="oppPerim"></div><div class="player-card opp" id="oppCard"></div></div>
+    </div>
 
     <div class="winbar-wrap">
       <div class="winbar"><div class="wb-red" id="wbRed"></div><div class="wb-blue" id="wbBlue"></div>
@@ -126,8 +130,13 @@
     <div class="board-frame"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg><div class="countdown" id="countdown"></div></div>
     <div class="g-log" id="gLog"></div>
 
-    <div class="pc-row"><div class="perim-box" id="mePerim"></div><div class="player-card me" id="meCard"></div></div>
-    <div class="g-foot"><button class="quit-btn" id="quitBtn">그만하기</button></div>
+    <div class="zone bottom">
+      <div class="perim-box big" id="mePerim"></div>
+      <div class="zone-right">
+        <div class="player-card me" id="meCard"></div>
+        <div class="g-foot"><button class="quit-btn" id="quitBtn">그만하기</button></div>
+      </div>
+    </div>
 
   </section>
 

@@ -285,3 +285,16 @@ body.in-game .sound-btn { display: none; }
 .perim-box.turn { box-shadow: 0 0 0 4px rgba(247,154,62,.35), inset 0 -4px 0 rgba(0,0,0,.12); }
 .player-card .stats { flex: 0 0 96px; }
 .pc-row .stat .v { font-size: 16px; }
+/* 전체 둘레 큰 상자 | (위: 시간·버튼 / 아래: 선수 카드) */
+.zone { display: flex; gap: 8px; align-items: stretch; }
+.zone-right { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+.zone .g-header { margin-bottom: 4px; }
+.zone .g-rule { display: none; }
+.zone .g-header { grid-template-columns: 1fr auto; }
+.zone .g-timer { justify-self: center; }
+.zone .player-card { padding: 4px 8px; }
+.perim-box.big { flex: 0 0 108px; width: 108px; height: auto; min-height: 104px; align-self: stretch; border-radius: 22px; margin-top: 2px; }
+.perim-box.big .k { font-size: 14px; }
+.perim-box.big .v { font-size: 52px; }
+.zone.bottom .perim-box.big { margin-top: 0; }
+.zone.bottom .g-foot { margin-top: 6px; }

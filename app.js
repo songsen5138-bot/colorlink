@@ -394,7 +394,7 @@ function winBar(st, mode, me) {
 function geom() {
   const [rows, cols] = dims(M.settings);
   const W = Math.min($("app").clientWidth - 14, 560);
-  const Hmax = Math.max(260, window.innerHeight - 330);
+  const Hmax = Math.max(260, window.innerHeight - 300);
   return { rows, cols, cs: Math.floor(Math.min(W / cols, Hmax / rows)) };
 }
 function drawBoard() {
